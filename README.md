@@ -1,5 +1,7 @@
 # 單字牆
 
+[![test](https://github.com/amberyehhh/word-wall/actions/workflows/test.yml/badge.svg)](https://github.com/amberyehhh/word-wall/actions/workflows/test.yml)
+
 用照片和遺忘曲線背 1,250 個職場英文單字。打開就能用，不用註冊，手機和電腦都可以。
 
 **[打開單字牆](https://word-wall-rho.vercel.app)**
@@ -56,7 +58,7 @@ flowchart LR
 | `js/gesture.js`、`speech.js`、`glass.js` | 拖卡翻面、朗讀、玻璃效果 |
 | `data/` | 單字和題庫 |
 
-沒有框架，也不用建置，所以檔案靠 `index.html` 裡的順序載入。畫面再變多的話，下一步是改成 ES modules，把共用的狀態收進同一個地方。
+沒有框架，也不用建置（`package.json` 只放測試和排版工具），所以檔案靠 `index.html` 裡的順序載入。畫面再變多的話，下一步是改成 ES modules，把共用的狀態收進同一個地方。
 
 在自己的電腦執行：
 
@@ -76,7 +78,15 @@ python3 -m http.server 8000
 
 ## 怎麼測
 
-`node tests/run.cjs 393 738 light` 會走完背字、測驗、聽力、新增、刪除、重新打開，再把每個字的背面和題目各畫一次，檢查有沒有超出畫面。測過兩種手機大小、平板和電腦。需要先裝 [Playwright](https://playwright.dev)。
+`node tests/run.cjs 393 738 light` 會走完背字、測驗、聽力、新增、刪除、重新打開，再把每個字的背面和題目各畫一次，檢查有沒有超出畫面。測過兩種手機大小、平板和電腦。
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+每次推上 GitHub 會自動跑排版檢查、`edge.cjs`，以及手機、平板（深色）、電腦三種尺寸。
 
 `node tests/edge.cjs` 會故意製造麻煩：開兩個分頁輪流背、把存檔弄壞、刪掉單字再加回、不准網頁存檔、拿掉朗讀功能。這幾項是 v1.0 做完後實際亂按才發現的，v1.1 修好。
 

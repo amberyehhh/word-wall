@@ -1,0 +1,14 @@
+{
+  "name": "word-wall",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "format": "prettier --write js tests",
+    "lint": "prettier --check js tests",
+    "test": "node tests/edge.cjs && node tests/run.cjs 393 738 light"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0",
+    "prettier": "3.8.1"
+  }
+}

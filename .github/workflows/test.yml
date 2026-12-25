@@ -1,0 +1,24 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      # 弄丟紀錄的情況
+      - run: node tests/edge.cjs
+      # 手機、平板、電腦各走一遍，平板順便測深色
+      - run: node tests/run.cjs 393 738 light
+      - run: node tests/run.cjs 768 1024 dark
+      - run: node tests/run.cjs 1280 800 light
