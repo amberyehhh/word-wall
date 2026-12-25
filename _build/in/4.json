@@ -1,0 +1,1002 @@
+[
+{
+"w": "noon",
+"def": "the middle of the day"
+},
+{
+"w": "notify",
+"def": "officially tell someone some information"
+},
+{
+"w": "nutrition",
+"def": "the study of food and health"
+},
+{
+"w": "obligate",
+"def": "to have to do"
+},
+{
+"w": "oblige",
+"def": "to make someone have to do something"
+},
+{
+"w": "obtain",
+"def": "to get"
+},
+{
+"w": "occupancy",
+"def": "the state of living in a place"
+},
+{
+"w": "occupant",
+"def": "a person who lives in a place, e.g. renter, tenant"
+},
+{
+"w": "occupation",
+"def": "profession or job"
+},
+{
+"w": "occurrence",
+"def": "something that happens"
+},
+{
+"w": "o'clock",
+"def": "the hour of the day"
+},
+{
+"w": "officially",
+"def": "done by the government or office in charge"
+},
+{
+"w": "omit",
+"def": "to leave out or not say"
+},
+{
+"w": "ongoing",
+"def": "still happening"
+},
+{
+"w": "operational",
+"def": "in working order"
+},
+{
+"w": "opt",
+"def": "to make a choice"
+},
+{
+"w": "optimistic",
+"def": "being positive about the future"
+},
+{
+"w": "optional",
+"def": "a choice, something you do not have to do"
+},
+{
+"w": "orchestra",
+"def": "many musicians with different instruments playing one musical piece"
+},
+{
+"w": "organizational",
+"def": "to do with planning and managing"
+},
+{
+"w": "organizer",
+"def": "someone who plans things for a living"
+},
+{
+"w": "orientation",
+"def": "something that makes you familiar with a place"
+},
+{
+"w": "outage",
+"def": "a failure in the power system so that there is no electricity available"
+},
+{
+"w": "outdate",
+"def": ""
+},
+{
+"w": "outdoor",
+"def": "outside in the open air"
+},
+{
+"w": "outfit",
+"def": "a set of clothes like a uniform"
+},
+{
+"w": "outlet",
+"def": "a store that sells things at a discount"
+},
+{
+"w": "outlook",
+"def": "a view point"
+},
+{
+"w": "outstanding",
+"def": "not yet completed"
+},
+{
+"w": "oval",
+"def": "A shape that looks like an egg"
+},
+{
+"w": "oven",
+"def": "kitchen appliance used for baking or roasting"
+},
+{
+"w": "overcharge",
+"def": "to ask for too much money for goods or service"
+},
+{
+"w": "overcrowd",
+"def": "too many people in too small a space"
+},
+{
+"w": "overdue",
+"def": "past the date you should do something; late"
+},
+{
+"w": "overhead",
+"def": "the fixed cost of a business, e.g. rent"
+},
+{
+"w": "overlook",
+"def": "to ignore, to not notice"
+},
+{
+"w": "overnight",
+"def": "from one day to the next"
+},
+{
+"w": "overpay",
+"def": "to hand over too much money"
+},
+{
+"w": "oversee",
+"def": "to supervise"
+},
+{
+"w": "overtime",
+"def": "work done in addition to regular working hours"
+},
+{
+"w": "overview",
+"def": "a general summary of a subject"
+},
+{
+"w": "packet",
+"def": "a small carton or package"
+},
+{
+"w": "pad",
+"def": "many sheets of paper glued together for writing"
+},
+{
+"w": "painter",
+"def": "an artist who paints"
+},
+{
+"w": "pamphlet",
+"def": "a small paper leaflet or booklet  that tells you about a single subject"
+},
+{
+"w": "pan",
+"def": "a flat, round cooking container used for frying"
+},
+{
+"w": "pant",
+"def": "take short sharp breaths through your mouth, noisily"
+},
+{
+"w": "paperback",
+"def": "a book that has a cover made of paper"
+},
+{
+"w": "paperwork",
+"def": "the written work to do with any particular job"
+},
+{
+"w": "parade",
+"def": "walk or march"
+},
+{
+"w": "paralegal",
+"def": "someone who works in a law company but who has not trained as a lawyer"
+},
+{
+"w": "paraphrase",
+"def": "saying it again but putting the same meaning into different words"
+},
+{
+"w": "parcel",
+"def": "something wrapped in paper so that it can be sent, or delivered somewhere"
+},
+{
+"w": "partial",
+"def": "to be a part of something whole"
+},
+{
+"w": "partially",
+"def": "In part; in some degree; not wholly"
+},
+{
+"w": "passport",
+"def": "official document containing information about you, that allows you to enter other countries"
+},
+{
+"w": "password",
+"def": "a secret word or phrase needed to prove who you are"
+},
+{
+"w": "pasta",
+"def": "shaped and dried dough, made from flour and water, often used in Italian cooking"
+},
+{
+"w": "pastry",
+"def": "a food made of flour, fat and water and baked with other food inside it"
+},
+{
+"w": "patent",
+"def": "the right to be the only one who is allowed to make a thing"
+},
+{
+"w": "patience",
+"def": "to accept suffering without getting angry"
+},
+{
+"w": "patron",
+"def": "someone who gives support with time, money or effort"
+},
+{
+"w": "payable",
+"def": "an amount of money due"
+},
+{
+"w": "paycheck",
+"def": "the piece of paper that tells a worker how much they have earned"
+},
+{
+"w": "payroll",
+"def": "the total amount of money paid in wages"
+},
+{
+"w": "pedestrian",
+"def": "a person who is walking on the street"
+},
+{
+"w": "penalize",
+"def": "to punish someone"
+},
+{
+"w": "pepper",
+"def": "a strong spice (black or white)"
+},
+{
+"w": "performer",
+"def": "an entertainer  like an actor or a singer"
+},
+{
+"w": "periodical",
+"def": "a magazine made and available on a regular basis"
+},
+{
+"w": "periodically",
+"def": "every so often, at regular times"
+},
+{
+"w": "permanently",
+"def": "for ever"
+},
+{
+"w": "personalize",
+"def": "change something so that it is tailored to a particular person's needs"
+},
+{
+"w": "pet",
+"def": "an animal you keep in the house to play with"
+},
+{
+"w": "petition",
+"def": "a demand for a particular action, usually signed by a lot of people"
+},
+{
+"w": "pharmaceutical",
+"def": "relating to the preparation and making of medicine"
+},
+{
+"w": "pharmacist",
+"def": "a person whose job it is to prepare medicines"
+},
+{
+"w": "pharmacy",
+"def": "a store where medicines are prepared and sold"
+},
+{
+"w": "photocopier",
+"def": "a machine that makes exact copies of documents"
+},
+{
+"w": "photocopy",
+"def": "an exact copy of a document made with a photographic machine"
+},
+{
+"w": "photographer",
+"def": "someone who takes pictures for a living"
+},
+{
+"w": "photography",
+"def": "the art of taking pictures"
+},
+{
+"w": "physician",
+"def": "A doctor of medicine"
+},
+{
+"w": "physics",
+"def": "the science of how things  like heat and light work"
+},
+{
+"w": "picnic",
+"def": "a packed meal to take with you and eaten in the open air"
+},
+{
+"w": "pie",
+"def": "round, covered pastrywith a filling like cherry or apple"
+},
+{
+"w": "pill",
+"def": "medicine in the form of a capsule that you swallow"
+},
+{
+"w": "pillow",
+"def": "soft cushion to rest your head on when you go to bed"
+},
+{
+"w": "pizza",
+"def": "a round piece of baked dough, covered with tomato, cheese and other ingredients"
+},
+{
+"w": "placement",
+"def": "the act of placing someone in a job or the location of something"
+},
+{
+"w": "planner",
+"def": "a person who makes plans"
+},
+{
+"w": "plausible",
+"def": "it sounds like it could be true"
+},
+{
+"w": "plow",
+"def": "to force your way through something"
+},
+{
+"w": "plug",
+"def": "to fill in a hole"
+},
+{
+"w": "plumber",
+"def": "someone connects and mends water pipes for a living"
+},
+{
+"w": "pole",
+"def": "a long, thin stick or post"
+},
+{
+"w": "polish",
+"def": "to make something shine with a cloth"
+},
+{
+"w": "polite",
+"def": "being kind to others"
+},
+{
+"w": "pollute",
+"def": "to make the environment dirty"
+},
+{
+"w": "poorly",
+"def": "Badly; not enough; not sufficient"
+},
+{
+"w": "popcorn",
+"def": "grains of maize that have been heated up until they explode; good to eat as a snack"
+},
+{
+"w": "popularity",
+"def": "the state of being liked by many people"
+},
+{
+"w": "portable",
+"def": "something that is small and easy to carry"
+},
+{
+"w": "portfolio",
+"def": "a collection of investments that someone owns"
+},
+{
+"w": "postage",
+"def": "the charge for mailing something"
+},
+{
+"w": "postal",
+"def": "of or relating to the system for delivering mail"
+},
+{
+"w": "postcard",
+"def": "a card for sending messages by post without an envelope"
+},
+{
+"w": "poster",
+"def": "a large printed picture or notice to stick on a wall"
+},
+{
+"w": "postpone",
+"def": "put off until a later time"
+},
+{
+"w": "pottery",
+"def": "earthenware, stoneware, ceramics"
+},
+{
+"w": "precede",
+"def": "to happen before something else"
+},
+{
+"w": "prediction",
+"def": "a guess about the future"
+},
+{
+"w": "preliminary",
+"def": "The first action that comes before a more important one"
+},
+{
+"w": "premium",
+"def": "an extra payment added to the cost"
+},
+{
+"w": "prescribe",
+"def": "to formally tell someone what to do"
+},
+{
+"w": "prescription",
+"def": "doctor's written order for medicine"
+},
+{
+"w": "presenter",
+"def": "a person who shows and explains something to an audience"
+},
+{
+"w": "prestigious",
+"def": "very important and well thought of"
+},
+{
+"w": "preview",
+"def": "a chance to see something before it becomes generally available"
+},
+{
+"w": "probable",
+"def": "possible, but not certain to be or become true or real"
+},
+{
+"w": "productive",
+"def": "useful or worthwhile, e.g. a productive meeting"
+},
+{
+"w": "productivity",
+"def": "the amount of work done"
+},
+{
+"w": "professionally",
+"def": "to do with your work or job"
+},
+{
+"w": "proficiency",
+"def": "skill and experience"
+},
+{
+"w": "profitable",
+"def": "able to make money"
+},
+{
+"w": "programmer",
+"def": "a person who designs and writes and tests computer programs"
+},
+{
+"w": "prohibit",
+"def": "not allowed"
+},
+{
+"w": "projection",
+"def": "a guess about future events, e.g. sales or income"
+},
+{
+"w": "projector",
+"def": "an optical instrument that projects an enlarged image onto a screen"
+},
+{
+"w": "prominent",
+"def": "important, significant"
+},
+{
+"w": "promotional",
+"def": "to do with encouraging sales"
+},
+{
+"w": "promptly",
+"def": "done right away, immediately"
+},
+{
+"w": "proofread",
+"def": "read for errors"
+},
+{
+"w": "prospective",
+"def": "possible in the future, e.g. prospective client"
+},
+{
+"w": "protective",
+"def": "to want to keep safe"
+},
+{
+"w": "provider",
+"def": "someone who takes care of others with money, food, home"
+},
+{
+"w": "publicity",
+"def": "the  advertising message to let people know about a product or event"
+},
+{
+"w": "publicize",
+"def": "make known generally"
+},
+{
+"w": "publish",
+"def": "to print and distribute"
+},
+{
+"w": "punctual",
+"def": "arriving on time"
+},
+{
+"w": "purchaser",
+"def": "someone who buys things; buyer"
+},
+{
+"w": "purse",
+"def": "a small bag women use to carry personal items"
+},
+{
+"w": "purser",
+"def": "an officer aboard a ship who keeps accounts and attends to the passengers' needs"
+},
+{
+"w": "puzzle",
+"def": "something you do not understand"
+},
+{
+"w": "quarterly",
+"def": "every 4 months"
+},
+{
+"w": "query",
+"def": "question, inquire"
+},
+{
+"w": "questionnaire",
+"def": "a set of questions to find out what people think about something"
+},
+{
+"w": "quit",
+"def": "to stop doing something"
+},
+{
+"w": "rack",
+"def": "a stand or shelf to put things on"
+},
+{
+"w": "railway",
+"def": "transport system of tracks ,stations and trains"
+},
+{
+"w": "raincoat",
+"def": "a water-resistant coat"
+},
+{
+"w": "rainfall",
+"def": "Water that falls from the clouds in the sky, in little drops"
+},
+{
+"w": "rainy",
+"def": "water from the clouds, wet or showery"
+},
+{
+"w": "ray",
+"def": "a beam of light from the sun"
+},
+{
+"w": "realistic",
+"def": "to be reasonable or be close to real life"
+},
+{
+"w": "realtor",
+"def": "a person who sells, rents out or manages property for a living"
+},
+{
+"w": "rearrange",
+"def": "to put into a new order"
+},
+{
+"w": "reassure",
+"def": "to make someone feel certain of something"
+},
+{
+"w": "rebate",
+"def": "an amount of money given back to you as part of the deal when you buy goods or services"
+},
+{
+"w": "receipt",
+"def": "proof of payment"
+},
+{
+"w": "reception",
+"def": "the act of greeting people"
+},
+{
+"w": "receptionist",
+"def": "someone who works at the front desk, e.g. secretary"
+},
+{
+"w": "recession",
+"def": "a less successful time in the economy"
+},
+{
+"w": "recipe",
+"def": "directions for baking or cooking something"
+},
+{
+"w": "recipient",
+"def": "the person who receives something"
+},
+{
+"w": "reconsider",
+"def": "to think something over again"
+},
+{
+"w": "recreation",
+"def": "leisure"
+},
+{
+"w": "recreational",
+"def": "what you do for relaxation in your free time"
+},
+{
+"w": "recruiter",
+"def": "a person who hires people for businesses"
+},
+{
+"w": "recruitment",
+"def": "the act of hiring people for businesses"
+},
+{
+"w": "recur",
+"def": "happens again"
+},
+{
+"w": "recycle",
+"def": "to find another use for something that is going to be put in the trash"
+},
+{
+"w": "redecorate",
+"def": "to redo the inside of a house with new colors and furniture"
+},
+{
+"w": "redesign",
+"def": "change or improve the plan of how a thing is made"
+},
+{
+"w": "referee",
+"def": "the person who oversees something to make sure that the rules are followed"
+},
+{
+"w": "referral",
+"def": "the recommendation of someone or something"
+},
+{
+"w": "refinery",
+"def": "a factory where raw materials are taken to be made pure"
+},
+{
+"w": "reflexive",
+"def": "referring back to itself"
+},
+{
+"w": "refresh",
+"def": "to put new life or energy into"
+},
+{
+"w": "refreshment",
+"def": "a small amount of food and drink served as a light meal"
+},
+{
+"w": "refrigerator",
+"def": "an electric box that cools food"
+},
+{
+"w": "refund",
+"def": "give back money that has already been paid"
+},
+{
+"w": "refundable",
+"def": "money that can be returned if you change your mind about a purchase"
+},
+{
+"w": "rehearsal",
+"def": "a practice session in preparation for a public performance"
+},
+{
+"w": "rehearse",
+"def": "practise so that you get better at doing it"
+},
+{
+"w": "reimburse",
+"def": "give back the money for an expense that has been paid out"
+},
+{
+"w": "reimbursement",
+"def": "the money that is given to cover the cost of an expense that has been paid out"
+},
+{
+"w": "reinforce",
+"def": "to make stronger"
+},
+{
+"w": "relaxation",
+"def": "the act of resting"
+},
+{
+"w": "reliability",
+"def": "the state of being trustworthy"
+},
+{
+"w": "relieve",
+"def": "to take something away from someone"
+},
+{
+"w": "relocate",
+"def": "to move to a new location"
+},
+{
+"w": "relocation",
+"def": "the act of moving something to a new location"
+},
+{
+"w": "reluctant",
+"def": "not very willing to do something"
+},
+{
+"w": "remainder",
+"def": "what is left over"
+},
+{
+"w": "reminder",
+"def": "something that makes you remember something"
+},
+{
+"w": "remodel",
+"def": "change or alter nearly everything to make it look different"
+},
+{
+"w": "removal",
+"def": "to take away and put in another place"
+},
+{
+"w": "renew",
+"def": "to make something new again"
+},
+{
+"w": "renewal",
+"def": "the act of making something new again"
+},
+{
+"w": "renovate",
+"def": "restore to a previous or better condition"
+},
+{
+"w": "renovation",
+"def": "the process of being restored to a previous or better condition"
+},
+{
+"w": "renown",
+"def": "the state of being well known"
+},
+{
+"w": "rental",
+"def": "the act of paying for the use of something (as an apartment or house or car)"
+},
+{
+"w": "renter",
+"def": "someone who pays money to have the use of something for a period of time"
+},
+{
+"w": "reopen",
+"def": "to open again"
+},
+{
+"w": "repairperson",
+"def": "Person whose job it is to fixe things when they are broken"
+},
+{
+"w": "repeatedly",
+"def": "many times"
+},
+{
+"w": "repetition",
+"def": "to do something over and over again"
+},
+{
+"w": "replacement",
+"def": "to put something/someone in place of something/someone else"
+},
+{
+"w": "reproduce",
+"def": "to make one or more copies of something"
+},
+{
+"w": "reschedule",
+"def": "to set a new time for something"
+},
+{
+"w": "resemble",
+"def": "to look like, similar to"
+},
+{
+"w": "reservation",
+"def": "to put something on hold for use later, e.g. car, hotel room"
+},
+{
+"w": "residence",
+"def": "the house or place you live"
+},
+{
+"w": "residential",
+"def": "an area where people live"
+},
+{
+"w": "resignation",
+"def": "to quit one's job"
+},
+{
+"w": "respondent",
+"def": "someone who replies to something"
+},
+{
+"w": "restatement",
+"def": "a statement that has been reworded"
+},
+{
+"w": "restroom",
+"def": "room in a building which contains one or more toilets for public use"
+},
+{
+"w": "résumé",
+"def": ""
+},
+{
+"w": "resume",
+"def": "to continue or start again"
+},
+{
+"w": "retailer",
+"def": "a store that sells something"
+},
+{
+"w": "retreat",
+"def": "to move back or withdraw from a place"
+},
+{
+"w": "retrieve",
+"def": "to go and get something back"
+},
+{
+"w": "reunion",
+"def": "when people get together to meet up after not meeting for a long time"
+},
+{
+"w": "reviewer",
+"def": "someone who checks written work"
+},
+{
+"w": "revision",
+"def": "to change or rewrite something"
+},
+{
+"w": "revolutionize",
+"def": "to make a new, big change in society"
+},
+{
+"w": "rewrite",
+"def": "to write again differently"
+},
+{
+"w": "rider",
+"def": "someone who uses an animal or a bicycle or motorcycle for transport"
+},
+{
+"w": "rubber",
+"def": "the stretchy material that elastic bands are made of"
+},
+{
+"w": "rug",
+"def": "a small loose floor covering"
+},
+{
+"w": "rumor",
+"def": "something said by people but not necessarily true"
+},
+{
+"w": "runner",
+"def": "someone who travels on foot by running"
+},
+{
+"w": "safely",
+"def": "in a way that is not dangerous"
+},
+{
+"w": "salad",
+"def": "food made of mainly leaves or lettuce and vegetables"
+},
+{
+"w": "salesman",
+"def": "a man whose job it is to get people to buy things from his company"
+},
+{
+"w": "salespeople",
+"def": "men and women whose job it is get people to buy things from their company"
+},
+{
+"w": "salesperson",
+"def": "a man or woman whose job it is get people to buy things from their company"
+},
+{
+"w": "salon",
+"def": "a store where you can get a particular service, like getting your hair styled"
+},
+{
+"w": "sandwich",
+"def": "two pieces of bread with a filling inside, e.g. meat or jam"
+},
+{
+"w": "satellite",
+"def": "another branch of an office elsewhere"
+},
+{
+"w": "satisfactory",
+"def": "acceptable"
+},
+{
+"w": "sauna",
+"def": "a Finnish steam bath; steam is produced by pouring water over heated rocks"
+},
+{
+"w": "scarf",
+"def": "a long, narrow piece of material you wear round your neck to keep you warm"
+},
+{
+"w": "scenery",
+"def": "the view of natural surroundings"
+},
+{
+"w": "scholarship",
+"def": "an amount of money given to an able student to help pay for their studies"
+},
+{
+"w": "sculpture",
+"def": "a figure or statue"
+},
+{
+"w": "seafood",
+"def": "things you can eat as food that live in the sea"
+}
+]
