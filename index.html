@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .num{font:500 112px/.8 var(--word);font-stretch:88%;letter-spacing:-.04em;margin-left:-.045em}
 .sub{color:var(--soft)}
-.note{font-size:var(--s);color:var(--soft);text-align:center}.note:empty{display:none}
+.note{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 64px);left:50%;translate:-50%;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border-radius:20px;background:#2a2a2d;color:#fff;font-size:var(--s);line-height:1.4;text-align:center;box-shadow:0 0 0 1px rgb(255 255 255/.16)}.note:empty{display:none}
 #mode{padding-top:12px}#mode:not(:empty)~.play{height:calc(100dvh - 36px)}
 
 /* 首頁 */
@@ -408,6 +408,7 @@ dialog::backdrop{background:#0003}dialog:focus{outline:0}
 :root .quiz.end .mean{color:#fff}
 @media (max-height:690px){.quiz.long .sent{font-size:20px;line-height:1.25}.quiz.long .replay{margin-bottom:6px}.quiz.long .script{font-size:14px;line-height:1.3}.quiz.long .script p{margin-block:0 4px}}
 @media (max-height:690px){:root #play:has(.quiz:not(.end)){--dim:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.2) 14%,rgb(0 0 0/.62) 32%,rgb(0 0 0/.8) 60%,rgb(0 0 0/.88))}}
+#list .none{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--soft);overflow-wrap:anywhere}
 .about{margin:32px 0 8px;font-size:14px;line-height:1.6;color:var(--soft)}.about a{color:inherit}
 /* 有照片的字排前面用方格；沒照片的只排字，不留空白方塊 */
 #list li .tile{aspect-ratio:auto;padding:16px 0 0;background:none;box-shadow:inset 0 1px var(--line);border-radius:0;filter:none;line-height:1.2}#list li .tile+.m{margin-top:2px}
@@ -589,8 +590,11 @@ let view = "home", rq = [], rn = 0, bi = 0, seenKey = "", qDay = "";   // rq：�
 // 紀錄只存在這台裝置的瀏覽器。沒背過、沒改過的內建單字不用存
 const LS = "wordwall-v1", gone = new Set();   // gone：刪掉的內建單字
 const store = {
-  async load() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch { return []; } },
-  flush() { try { localStorage.setItem(LS, JSON.stringify([...[...cards.values()].filter(c => !BY[c.w] || c.own || c.last || !isNew(c)), ...[...gone].map(id => ({ id, gone: 1 })), ...(streak ? [streak] : []), ...(test ? [test] : []), wrong, seen, cap])); } catch {} },
+  raw: null,   // 上次讀到或寫入的內容，用來判斷別的分頁有沒有改過
+  // 紀錄壞掉或格式不對就當成沒有，不讓畫面卡在讀取中
+  load() { try { const a = JSON.parse(this.raw = localStorage.getItem(LS)); return Array.isArray(a) ? a : []; } catch { return []; } },
+  // 自己加的字一律要存，就算跟刪掉的內建單字同名
+  flush() { const t = JSON.stringify([...[...cards.values()].filter(c => c.id !== "w:" + c.w || !BY[c.w] || c.own || c.last || !isNew(c)), ...[...gone].map(id => ({ id, gone: 1 })), ...(streak ? [streak] : []), ...(test ? [test] : []), wrong, seen, cap]); localStorage.setItem(LS, t); this.raw = t; },
   async put() { this.flush(); }, async del() { this.flush(); }
 };
 
@@ -631,18 +635,38 @@ function bend(e, w, h, rad) {
 }
 bend($("dock"), 246, 60, 30);
 
-async function init() {
-  DECK.forEach(r => cards.set("w:" + r[0], { id: "w:" + r[0], w: r[0], m: r[1], p: r[2], box: 0, due: day() }));
-  const rows = await store.load();
+// 把存檔套進畫面用的資料。卡片物件沿用同一個，正在考的題目才不會拿到舊的
+function apply(rows) {
+  const next = new Map(DECK.map(r => ["w:" + r[0], { id: "w:" + r[0], w: r[0], m: r[1], p: r[2], box: 0, due: day() }]));
+  gone.clear(); streak = test = null; wrong = { id: "wrong", q: {} }; seen = { id: "seen", q: {} }; cap = { id: "cap", n: 20 };
   rows.forEach(c => {
-    if (c && c.gone) { gone.add(c.id); cards.delete(c.id); }
+    if (c && c.gone) { gone.add(c.id); next.delete(c.id); }
     else if (c && c.id === "streak" && c.last && c.n > 0) streak = c;
     else if (c && c.id === "test") test = c;
     else if (c && c.id === "wrong" && c.q) wrong = { ...c, q: { ...c.q } };
     else if (c && c.id === "seen" && c.q) seen = { ...c, q: { ...c.q } };
     else if (c && c.id === "cap" && c.n > 0) cap = c;
-    else if (c && c.id && c.w) cards.set(c.id, { ...cards.get(c.id), ...c });
+    else if (c && c.id && c.w) next.set(c.id, { ...next.get(c.id), ...c });
   });
+  for (const id of cards.keys()) if (!next.has(id)) cards.delete(id);
+  next.forEach((c, id) => { const o = cards.get(id); if (!o) return cards.set(id, c); Object.keys(o).forEach(k => delete o[k]); Object.assign(o, c); });
+}
+// 每次存檔都是整份寫入，所以別的分頁一改就要先讀進來，不然會用舊資料蓋掉它
+function sync() {
+  if (!ready) return;
+  try { if (localStorage.getItem(LS) === store.raw) return; } catch { return; }
+  const now = (view === "rand" ? rq : queue)[0];
+  apply(store.load()); past = [];
+  queue = queue.filter(i => cards.has(i) && (i === now || cards.get(i).due <= day())); rq = rq.filter(i => cards.has(i)); total = Math.max(total, queue.length);
+  if (["home", "practice", "words"].includes(view)) buildQueue();
+  else if (view === "test" || (view === "rand" ? rq : queue)[0] === now) return;   // 正在看的那張還在，就不打斷
+  flipped = false; render();
+}
+addEventListener("storage", e => { if (e.key === LS || e.key === null) sync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
+function init() {
+  apply(store.load());
   ready = true; buildQueue(); render();
   try { navigator.audioSession.type = "playback"; } catch {}   // iPhone 開靜音鍵時也要唸得出來
 }
@@ -653,14 +677,17 @@ function buildQueue() {
   queue = [...due.filter(c => !isNew(c)), ...due.filter(isNew).slice(0, Math.max(0, room()))].map(c => c.id);
   missed = new Set(); total = queue.length; flipped = false; qDay = t;
 }
-// 沒存成功的先記著，連上網路或下一筆存成功時補存
+// 畫面上方的提示，5 秒後自己收起來
+let noteT = 0;
+const note = t => { clearTimeout(noteT); $("mode").textContent = t; noteT = setTimeout(() => $("mode").textContent = "", 5000); };
+// 沒存成功的先記著，下一筆存成功時一起補存
 const lost = new Map(), tail = new Map();
 async function save(c) {
   const had = lost.size;
   // 同一筆排隊寫：剛記分就按復原時，舊的那次才不會晚到、蓋掉復原後的結果
   const p = (tail.get(c.id) || Promise.resolve()).then(() => store.put(c)); tail.set(c.id, p.catch(() => {}));
   try { await p; lost.delete(c.id); } catch { lost.set(c.id, c); }
-  if (lost.size) $("mode").textContent = "還沒存到，連上網路會自動補存";
+  if (lost.size) note("這個瀏覽器不讓網頁存檔，關掉後紀錄會消失");
   else if (had) $("mode").textContent = "";
   if (!lost.has(c.id)) lost.forEach(x => save(x));
 }
@@ -860,7 +887,7 @@ let voices = [];
 if (canSay()) { const get = () => { voices = speechSynthesis.getVoices().filter(v => /^en[-_](US|GB|AU|CA)/i.test(v.lang)); }; get(); speechSynthesis.addEventListener?.("voiceschanged", get); }
 const HER = /samantha|karen|moira|zira|jenny|aria|female|google us english/i, HIM = /daniel|alex|aaron|david|guy|fred|(^|[^e])male/i;
 function say(lines, rate = 1) {
-  if (!canSay()) { $("mode").textContent = "這個瀏覽器不能朗讀，請改用 Chrome 或 Safari"; return; }
+  if (!canSay()) { note("這個瀏覽器不能朗讀，請改用 Chrome 或 Safari"); return; }
   hush(); const w = voices.find(v => HER.test(v.name)) || voices[0], m = voices.find(v => HIM.test(v.name)) || w;
   lines.forEach(([who, t]) => {
     const u = new SpeechSynthesisUtterance(t), v = who === "M" ? m : w; u.lang = "en-US"; u.rate = .9 * rate;
@@ -1056,7 +1083,7 @@ function renderPlay(all) {
   if (br) {
     $("nav").hidden = $("btnDel").hidden = !!bl; $("autonav").hidden = !bl; if (!bl) { box.classList.add("drag"); }
     if (seenKey !== c.id) { seenKey = c.id; speak(c.w); }   // 換到新卡片時自動唸一次
-    clearTimeout(timer); if (bl) { $("btnPause").ariaLabel = paused ? "播放" : "暫停"; $("btnPause").innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${paused ? "M8 5.500v13l10.500-6.500z" : "M9 6v12M15 6v12"}"/></svg>`; $("btnPause").setAttribute("aria-label", paused ? "繼續" : "暫停"); if (!paused) timer = setTimeout(() => step(1), 3000); }
+    clearTimeout(timer); if (bl) { $("btnPause").innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${paused ? "M8 5.500v13l10.500-6.500z" : "M9 6v12M15 6v12"}"/></svg>`; $("btnPause").setAttribute("aria-label", paused ? "繼續" : "暫停"); if (!paused) timer = setTimeout(() => step(1), 3000); }
   } else {
     box.classList.add("drag"); pile(Q.length - 1);
     $("acts").hidden = !flipped; $("show").hidden = flipped;
@@ -1074,6 +1101,7 @@ function renderList() {
     else b.append(el("span", "tile", c.w));
     b.append(el("span", "m", c.m)); li.append(b); return [li];
   }));
+  if (!$("list").firstChild) $("list").append(el("li", "none", f ? `找不到「${$("find").value.trim()}」` : "還沒有單字"));
 }
 
 async function addMany(rows) {
@@ -1093,7 +1121,7 @@ $("tHome").onclick = () => setView("home");
 $("tWords").onclick = () => setView("words");
 $("tPrac").onclick = () => setView("practice");
 $("tRand").onclick = () => { if (ready) randSheet(); };
-$("tListen").onclick = () => { if (ready) listenSheet(); };
+$("tListen").onclick = () => { if (ready) canSay() ? listenSheet() : note("這個瀏覽器不能朗讀，請改用 Chrome 或 Safari"); };
 $("tGram").onclick = () => { if (ready) gramSheet(); };
 $("tWrong").onclick = () => { if (ready) wrongStart(); };
 $("btnSetClose").onclick = () => $("setBox").close();
@@ -1112,7 +1140,7 @@ $("addBox").onclick = e => { if (e.target === $("addBox")) $("addBox").close(); 
 $("btnDel").onclick = () => { const c = cur(); if (c) sheet("刪除", btn("primary", "刪除 " + c.w, shut(() => drop(c)))); };
 async function drop(c) {
   cards.delete(c.id); lost.delete(c.id); if (BY[c.w]) gone.add(c.id); queue = queue.filter(i => i !== c.id); rq = rq.filter(i => i !== c.id);
-  try { await store.del(c.id); } catch { $("mode").textContent = "沒刪成功，請檢查網路"; }
+  try { await store.del(c.id); } catch { note("這個瀏覽器不讓網頁存檔，下次打開字還會在"); }
   setView("words");
 }
 $("btnQNext").onclick = () => T.pick === null ? testAnswer("") : testNext();
