@@ -1,0 +1,401 @@
+/* 版面想法：首頁只有今天幾個字、一顆黑色開始、照片牆。隨機、聽力、文法、錯題在練習頁。
+   背字三步：開始、看答案、按四個按鈕其中一個（忘了、模糊、記得、很熟），按鈕固定在同一個位置，拖卡是捷徑。照片黑白，背熟（連對 4 次）變彩色。螢光筆黃只畫會考的地方和答對的答案。
+   這一段是共用的底，最下面「Cosmos 風格」那段蓋過它 */
+:root{
+  --bg:#f6f5f2; --ink:#2a2a2d; --soft:#66666c; --line:#e2e0da; --back:#fff; --mark:#fbeb8c;   /* 底色米白、字深灰：不用純黑配純白，久看比較不刺眼 */
+  --sh:58 52 40; --ease:cubic-bezier(.22,1,.36,1); --r:12px; --R:20px; --s:16px; --m:18px; --l:30px;   /* 圓角兩種：卡片 20，裡面內縮 8，所以照片和按鈕 12（同心圓角）。字級三種，外加撐滿版面的大字；間距一律 4 的倍數 */
+  --word:Archivo,'Helvetica Neue','PingFang TC','Noto Sans TC',sans-serif; --body:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#161618; --ink:#e4e3e0; --soft:#a2a2a8; --line:#34343a; --back:#222225; --mark:#e6d272; --sh:0 0 0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161618; --ink:#e4e3e0; --soft:#a2a2a8; --line:#34343a; --back:#222225; --mark:#e6d272; --sh:0 0 0; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:var(--m)/1.5 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,p,ul{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:var(--r);cursor:pointer;transition:scale .15s var(--ease)}
+button:active:not(:disabled){scale:.97;transition-duration:80ms}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.primary{min-height:58px;padding:0 28px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-size:var(--m);font-weight:500}
+.wide{width:100%}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.num{font:500 112px/.8 var(--word);font-stretch:88%;letter-spacing:-.04em;margin-left:-.045em}
+.sub{color:var(--soft)}
+.note{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 64px);left:50%;translate:-50%;width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 16px;border-radius:20px;background:#2a2a2d;color:#fff;font-size:var(--s);line-height:1.4;text-align:center;box-shadow:0 0 0 1px rgb(255 255 255/.16)}.note:empty{display:none}
+#mode{padding-top:12px}#mode:not(:empty)~.play{height:calc(100dvh - 36px)}
+
+/* 首頁 */
+.page{padding:0 0 calc(96px + env(safe-area-inset-bottom))}
+/* 照片牆吃掉剩下的高度，最多到正方形，下面不留一大塊空白 */
+#home:not([hidden]){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}#mode:not(:empty)~#home{min-height:calc(100dvh - 36px)}
+.head{display:flex;align-items:center;justify-content:space-between;min-height:68px}
+h1{font:500 var(--l)/1.2 var(--word);letter-spacing:-.02em}
+h1 span{color:var(--soft);margin-left:8px}
+.streak{display:flex;align-items:center;gap:4px;font:500 var(--m)/1 var(--word)}
+.streak svg{width:18px;height:22px;fill:currentColor}
+.fan{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-auto-rows:1fr;gap:4px;width:100%;flex:1 1 200px;max-height:calc(100vw - 40px);margin:0 0 28px;border-radius:var(--R);overflow:hidden}
+.fan img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;filter:grayscale(1) contrast(1.08)}
+.today{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;min-height:106px}
+.today .primary{flex:0 1 240px;padding:0 16px}
+.today .mean{white-space:nowrap;font-size:var(--l)}
+.rows{margin-top:32px;}
+.rows button{display:flex;align-items:baseline;justify-content:space-between;width:100%;min-height:60px;padding:16px 0;border-radius:0;font-size:var(--m);font-weight:500}
+.rows b{font:500 var(--m)/1 var(--word)}.rows small{font-size:var(--m);font-weight:500;color:var(--soft)}
+
+/* 底部列：貼齊畫面、不懸浮 */
+.dock{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:1fr 76px 1fr;max-width:none;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.dock button{min-height:60px;font-weight:500;color:var(--soft);border-radius:0;display:grid;place-items:center}
+.dock [aria-pressed="true"]{color:var(--ink)}
+.dock .plus{color:var(--ink)}
+
+/* 單字庫：黑白照片牆 */
+.cap{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:var(--s)}
+.cap select{font:500 var(--m)/1 var(--word);color:var(--ink);background:none;border:0;min-height:44px;cursor:pointer}
+.cap select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#find{margin-bottom:24px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:24px 12px}
+li button{display:block;width:100%;text-align:left}
+li .pic,li .tile{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r);filter:grayscale(1) contrast(1.08);background:var(--line)}
+li .tile{display:flex;align-items:flex-end;padding:8%;background:var(--back);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:500 var(--m)/1 var(--word);font-stretch:88%;letter-spacing:-.01em;overflow-wrap:anywhere}li .tile+.m{margin-top:8px}
+li .w{display:block;margin-top:8px;font:500 var(--m)/1.15 var(--word);font-stretch:88%;letter-spacing:-.01em;overflow-wrap:anywhere}
+li .m{display:block;font-size:var(--s);color:var(--soft)}
+@media (hover:hover){li button:hover .pic,.fan img:hover{filter:none}}
+li .pic,.fan img{transition:filter .3s}
+
+.fan img.on,li .pic.on{filter:none}
+/* 背字：全螢幕，只留卡片 */
+.play{display:flex;flex-direction:column;gap:16px;height:100dvh;min-height:520px;max-width:480px;margin:0 auto;padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:16px}
+.x{width:44px;height:44px;margin-left:-11px;display:grid;place-items:center}
+#btnUndo{margin:0 -8px}#btnUndo:disabled{opacity:.25;cursor:default}
+.bar{flex:1;height:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transform-origin:left center;scale:var(--v,0) 1;transition:scale .4s var(--ease)}
+#count{min-width:44px;text-align:right;color:var(--soft);font:500 var(--m)/1 var(--word)}
+.deck{position:relative;flex:1;display:flex;min-height:0;max-height:680px;perspective:1400px}
+.deck.pile{margin-bottom:24px}
+.under{position:absolute;inset:0;border-radius:var(--R);background:var(--back);box-shadow:0 1px 2px rgb(var(--sh)/.12);transform-origin:50% 100%}
+.card{position:relative;flex:1;min-width:0;padding:24px;overflow-y:auto;border-radius:var(--R);background:var(--back);box-shadow:0 1px 1px rgb(var(--sh)/.05),0 2px 4px rgb(var(--sh)/.05),0 10px 24px -6px rgb(var(--sh)/.13);transition:box-shadow .2s var(--ease);
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:safe flex-end;gap:4px;text-align:left}
+.card:not(:has(.pic)){justify-content:safe center}
+.card.front{align-items:center;text-align:center}
+/* pan-y：左右拖歸卡片，上下滑還是捲頁面 */
+.card.drag{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.card.drag:active{cursor:grabbing;box-shadow:0 2px 4px rgb(var(--sh)/.06),0 8px 16px rgb(var(--sh)/.08),0 28px 48px -12px rgb(var(--sh)/.26)}
+.word{font:500 52px/1.05 var(--word);letter-spacing:-.02em;white-space:pre;max-width:100%}
+.mean{font-size:var(--l);line-height:1.25;font-weight:500}
+.mean+.phrase{margin-top:4px}
+.phrase{font:500 var(--m)/1.4 var(--word);color:var(--soft)}
+.card .pic{display:block;width:calc(100% + 32px);margin:-16px -16px 16px;border-radius:var(--r);outline:1px solid rgb(0 0 0/.07);outline-offset:-1px;flex:1 1 0;min-height:110px;max-width:none;object-fit:cover;background:var(--line);-webkit-user-drag:none}
+/* 正面有照片：單字在照片下面靠左，喇叭同一行 */
+.card.front:has(.pic){align-items:flex-start;text-align:left;padding-bottom:20px}
+.play:has(.card.drag){touch-action:pan-y}
+/* 正反面同樣大小：翻面只轉，不變形。照片吃掉文字以外的高度 */
+.card.front .mean{font-size:24px;line-height:1.3;margin-top:4px}
+.card.front .tips{margin-top:12px}
+
+/* 常考：螢光筆只畫題目會挖空的那個字 */
+.tips{align-self:stretch;display:grid;gap:16px;margin-top:20px;}
+.tips p{font:500 var(--m)/1.35 var(--word)}
+.tips span{display:block;font:400 var(--s)/1.4 var(--body);color:var(--soft)}
+mark{color:#0b0b0c;background:var(--mark);padding:1px 2px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 會／不會：墊在卡片底下的字，卡片拖開才露出來，不蓋在卡片上 */
+.hint{position:absolute;top:0;bottom:0;width:88px;display:grid;place-content:center;text-align:center;font-size:var(--m);font-weight:600;line-height:1.4;opacity:0;pointer-events:none}
+.hint small{display:block;font-size:var(--s);font-weight:400;color:var(--soft)}
+#hYes{left:0}#hNo{right:0}
+.say{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center}
+.line{display:flex;align-items:center;justify-content:space-between;align-self:stretch}
+.line .say{position:static;flex:none;margin:0 -11px 0 0}   /* 喇叭跟英文同一行，不浮在照片上 */
+.say svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card .primary,.card .plain{margin-top:20px}
+.card .plain{padding:12px 0;color:var(--soft)}
+.acts{display:flex;gap:12px}
+.acts button{flex:1;min-height:56px;border-radius:var(--r);font-size:var(--m);font-weight:500}
+.yes{background:var(--ink);color:var(--bg)}
+/* 拖卡取代按鈕；按鈕留給鍵盤和螢幕報讀，按 Tab 才會出現 */
+.quiet:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 測驗 */
+.sent{font:500 var(--l)/1.25 var(--word);font-stretch:88%;letter-spacing:-.02em;overflow-wrap:anywhere}
+.gap{display:inline-block;width:3.2em;border-bottom:3px solid currentColor}
+.phrase .gap{width:2.6em;margin-left:2px;border-bottom-width:2px}
+.ask{font-size:var(--l);line-height:1.3;font-weight:500}
+.sent+.mean{font-size:var(--m);font-weight:500;color:var(--soft);margin-top:8px}
+.sent mark{display:inline-block;line-height:1.1;animation:mask .7s ease-in-out both}
+.opts{display:grid;margin:0 -12px;}
+.opts button{min-height:56px;padding:8px 12px;border-radius:0;font:500 var(--m) var(--word);text-align:left;overflow-wrap:anywhere}
+.opts button:disabled{cursor:default;color:var(--soft)}
+.opts button.right{background:var(--mark);color:#0b0b0c}
+.opts button.wrong{text-decoration:line-through;text-decoration-thickness:2px}
+.opts .skip{color:var(--soft);font:var(--m) var(--body)}
+
+/* 新增 */
+dialog{width:min(100%,520px);max-width:none;margin:auto auto 0;border:0;border-radius:var(--R) var(--R) 0 0;padding:4px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+/* 從下面進來，也從下面出去 */
+dialog,dialog::backdrop{transition:.3s var(--ease);transition-property:transform,opacity,display,overlay;transition-behavior:allow-discrete}
+dialog:not([open]){transform:translateY(100vh)}dialog:not([open])::backdrop{opacity:0}
+@starting-style{dialog[open]{transform:translateY(100vh)}dialog[open]::backdrop{opacity:0}}
+@media (min-width:640px){dialog{margin:auto;border-radius:var(--R)}}
+.form{display:flex;flex-direction:column;gap:8px}
+.form .head b{font-weight:500;font-size:var(--m)}
+.form .x{margin:0 -11px 0 0}
+.form .primary{margin-top:16px}
+input,textarea{font:inherit;font-size:var(--m);color:var(--ink);background:none;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:16px 0;width:100%;min-width:0}
+input:focus,textarea:focus{outline:0;border-color:var(--ink)}
+textarea{min-height:100px;resize:vertical;font-size:var(--m)}
+.msg{font-size:var(--s);color:var(--soft)}.msg:empty{display:none}
+
+@media (min-width:860px){
+  #home:not([hidden]){display:grid;min-height:0;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr;padding-bottom:0;column-gap:72px;align-items:start}
+  #home .head,#home .today,#home .rows{grid-column:2}
+  /* 照片貼齊畫面左緣和上下 */
+  #home .fan{--out:calc(20px + max(0px,(100vw - 1080px)/2));grid-area:1/1/4/2;width:calc(100% + var(--out));height:calc(100dvh - 60px);max-height:none;border-radius:0;margin:0 0 0 calc(-1*var(--out))}
+  #home .head{margin-top:48px}
+  .today{margin-top:56px}.num{font-size:144px}
+  ul{grid-template-columns:repeat(5,1fr)}
+}
+
+/* 動效只留有意思的：螢光筆畫過考點、答錯晃一下（翻面和拖卡在程式裡）。數值取自 transitions.dev（Jakub Antalik） */
+.opts button.wrong{animation:shake .28s var(--ease)}
+.tips mark{background:linear-gradient(var(--mark),var(--mark)) left/100% 100% no-repeat;animation:ink .45s ease-out .3s both}
+@keyframes ink{from{background-size:0 100%;color:inherit}}
+@keyframes mask{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes shake{28.57%{transform:translateX(-6px)}57.14%{transform:translateX(6px)}78.57%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){.bar i,button,.card,.fan img,li .pic,dialog,dialog::backdrop{transition:none}button:active{scale:none}.card *,.opts button{animation:none!important}}
+
+/* ===== Cosmos 風格：一種字重、一顆黑按鈕、照片長短不一、不用影子撐層次 ===== */
+:root{--bg:#f6f5f3;--ink:#0d0d0d;--soft:#6b6865;--line:#e6e3df;--r:8px;--R:18px;--l:28px;--word:'Inter Tight','PingFang TC','Noto Sans TC',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111110;--ink:#f1efec;--soft:#a19d99;--back:#1d1c1b;--line:#2f2d2b}}
+:root[data-theme="dark"]{--bg:#111110;--ink:#f1efec;--soft:#a19d99;--back:#1d1c1b;--line:#2f2d2b}
+body{-webkit-font-smoothing:antialiased}
+main{max-width:1280px;padding:0 16px}
+*{font-stretch:normal!important}
+.primary{border-radius:29px}
+.page{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#home:not([hidden]){display:block;min-height:0;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.today{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:236px;margin:0;padding:48px 0 20px;text-align:center}
+.today h1{font-size:34px}.today .primary{flex:none;min-height:52px;padding:0 42px}.today .sub{margin-top:-14px}
+.wall{display:flex;gap:10px}.wall>div{flex:1;min-width:0;display:grid;gap:10px;align-content:start}
+.wall button{display:block;width:100%;border-radius:6px;overflow:hidden;background:var(--line)}
+.wall img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.92) brightness(1.06);transition:filter .3s}
+.wall img.on{filter:none}
+@media (hover:hover){.wall button:hover img{filter:none}}
+.dock{inset:auto auto calc(22px + env(safe-area-inset-bottom)) 50%;translate:-50%;display:flex;gap:6px;padding:4px 10px;border-radius:30px;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.07),0 6px 20px rgb(var(--sh)/.12)}
+.dock button{width:56px;min-height:52px;border-radius:26px}.dock .plus{color:var(--soft)}
+.ic{stroke-width:1.7;stroke-linejoin:round}.dock [aria-pressed="true"] .ic{fill:currentColor}
+/* 單字頁 */
+#words .head{padding-top:28px;margin-bottom:20px}#words h1{font-size:34px}
+.rows{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rows>*{display:flex;align-items:center!important;gap:10px;width:auto!important;min-height:48px!important;padding:0 18px!important;border-radius:24px!important;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.08);font:500 16px/1 var(--word)!important;color:var(--ink)}
+.rows b,.rows small,.cap select{font:500 16px/1 var(--word)!important;color:var(--soft)}.cap select{color:var(--soft)}
+li .pic,li .tile{border-radius:6px;filter:grayscale(1) contrast(.92) brightness(1.06)}li .w{letter-spacing:-.01em}
+/* 背字 */
+.play{max-width:none;align-items:center;gap:12px;padding:12px 0 calc(20px + env(safe-area-inset-bottom))}
+.top{display:grid;grid-template-columns:44px 1fr 44px;gap:0;width:100%;color:var(--soft)}.x,#btnUndo{margin:0}.bar{display:none}
+#count{grid-area:1/2;text-align:center;color:var(--ink)}#btnUndo{grid-area:1/3}
+.deck{width:min(100%,440px);max-height:660px;margin-top:auto}.deck.pile{margin-bottom:0}.under{display:none}
+.play>.acts,.play>.opts{width:min(100%,440px)}.play>:last-child{margin-bottom:auto}.acts:not([hidden]),.opts:not([hidden]){margin-bottom:auto}
+.card{padding:24px;box-shadow:0 0 0 1px rgb(var(--sh)/.05)}
+.card.drag:active{box-shadow:0 0 0 1px rgb(var(--sh)/.05),0 16px 32px -12px rgb(var(--sh)/.22)}
+.card .pic{width:calc(100% + 48px);margin:-24px -24px 20px;border-radius:0;outline:0}
+.card.front:has(.pic){padding-bottom:24px}
+.word{font-size:42px;letter-spacing:-.022em}.card.front .mean{font-size:20px;font-weight:400;color:var(--soft);margin:0}
+.card.front .tips{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.tips p{font-size:19px}mark{border-radius:3px}.say{color:var(--soft)}
+.acts{gap:10px}.acts button,.acts .primary{flex:1;min-height:54px;padding:0;border-radius:27px;background:var(--back);color:var(--ink);box-shadow:0 0 0 1px rgb(var(--sh)/.1)}
+/* 測驗 */
+.opts:has(+#qnav:not([hidden])){margin-bottom:0!important}
+.sent{letter-spacing:-.015em}.opts{gap:8px;margin:0}
+.opts button{min-height:54px;padding:8px 20px;border-radius:14px;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.07)}
+.opts .skip{background:none;box-shadow:none;text-align:center}.ear{align-self:center;display:grid;place-items:center;width:112px;height:112px;margin:auto;border-radius:50%;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.07)}
+.ear svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.quiz>.mean{font-size:20px;font-weight:400;color:var(--soft)}.quiz>.num+.sub{margin-bottom:8px}
+#qnav .primary{background:var(--ink);color:var(--bg)}
+.num{font-size:72px;line-height:1}
+/* 第 2 版：四個回答按鈕、練習頁、選單 */
+#acts{gap:8px}#acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;border-radius:18px;font-size:16px;line-height:1}
+#acts small{font:400 13px/1 var(--body);color:var(--soft)}
+/* 練習頁：跟首頁同一種照片牆，四張照片固定，用位置和照片記功能。手機兩欄一高一低，電腦排成四欄 */
+#practice:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100dvh;min-height:460px;padding:16px 0 calc(100px + env(safe-area-inset-bottom))}
+#practice>div{display:flex;flex-direction:column;gap:18px;min-height:0}
+#practice button{display:grid;grid-template:minmax(0,1fr) auto/100%;gap:10px;flex:1;min-height:0;border-radius:6px;font-size:18px;font-weight:500;line-height:1.2;text-align:left}#practice .tall{flex:1.7}
+#practice img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px;filter:grayscale(1) contrast(.92) brightness(1.06);transition:filter .3s}#tRand img{object-position:88% 50%}
+#practice button:disabled{opacity:.35;cursor:default}#nWrong{margin-left:8px;font-weight:500;color:var(--soft)}
+@media (hover:hover){#practice button:enabled:hover img{filter:none}}
+@media (min-width:1000px){#practice:not([hidden]){grid-template-columns:repeat(4,1fr);gap:14px;padding-top:40px;max-height:900px}#practice>div{display:contents}#practice button{height:72%}#practice .tall{height:100%}}
+#home{position:relative}#streak{position:absolute;top:22px;right:0;font-size:16px}#streak[hidden]{display:none}#streak svg{width:15px;height:18px}
+.dock button{width:52px}
+.pick{display:grid;grid-template-columns:repeat(var(--n),1fr);margin-bottom:12px;padding:4px;border-radius:28px;background:var(--line)}
+.pick button{min-height:46px;border-radius:24px;font-size:16px;font-weight:500}.pick button:disabled{opacity:.35;cursor:default}
+.pick [aria-pressed="true"]{background:light-dark(#fff,#5a5652)}:root{color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}:root[data-theme="dark"]{color-scheme:dark}
+#setBox .primary{width:100%;margin-top:4px}
+.grab{display:grid;place-items:center;width:100%;height:36px}.grab::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--soft);opacity:.5}.form .grab+*{margin-top:-4px}
+.menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;border-radius:0;border-bottom:1px solid var(--line);text-align:left;font-size:17px;font-weight:500}
+.menu button:last-child{border:0}.menu span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--soft);font-size:15px}.menu .now span{background:var(--ink);color:var(--bg)}
+.menu i{flex:none;width:44px;height:4px;margin-left:auto;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) left/calc(var(--v)*100%) 100% no-repeat var(--line)}
+#setBox{max-height:86dvh;overflow-y:auto}
+.replay{display:flex;gap:8px;margin-bottom:12px}.replay button{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.08);font-size:16px;font-weight:500}
+.replay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.script{align-self:stretch;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px;font-size:17px;line-height:1.4}.script span{display:block;font-size:15px;color:var(--soft)}
+.card.quiz{justify-content:safe center}.card.quiz:has(.sent,.line){justify-content:flex-start;padding-top:12px}
+#qnav{margin-top:-4px}.opts .off{opacity:.4}.quiz .sub{font-size:16px}
+.tools{display:flex;align-items:center;gap:16px;padding:20px 0;margin-bottom:4px}.tools #find{margin:0}.tools input{flex:1;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--back);box-shadow:0 0 0 1px rgb(var(--sh)/.08);font-size:16px}.tools input:focus{outline:2px solid var(--ink)}
+.tools select{font:500 16px/1 var(--word);color:var(--ink);background:none;border:0;min-height:48px;cursor:pointer}
+#nav .ic,#autonav .ic{width:24px;height:24px}#nav button,#autonav button{display:grid;place-items:center}
+#btnDel{grid-area:1/3}#btnPhoto{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--back);color:var(--ink)}#btnPhoto:disabled{animation:wait 1s ease-in-out infinite alternate}@keyframes wait{to{opacity:.4}}
+#nav button{font-size:16px}
+@media (max-height:700px){.today{min-height:200px;padding-top:32px}}
+@media (min-width:860px){
+  main{padding:0 40px}.today{min-height:300px;padding:64px 0 32px}.today h1{font-size:52px;letter-spacing:-.03em}
+  .wall,.wall>div{gap:14px}.num{font-size:88px}
+}
+@media (prefers-reduced-motion:reduce){.wall img{transition:none}}
+/* 液態玻璃：只用在浮在照片或頁面上的東西（底部列、換照片、選單、選項滑塊）。單字卡和答案按鈕維持實心，字才好讀。
+   --bend 是邊緣折射，只有 Chrome 系支援，由程式量好尺寸再填；iPhone 用模糊加亮邊 */
+:root{--gl:rgb(255 255 255/.42);--gl2:rgb(250 249 247/.8);--lens:rgb(0 0 0/.08);--hi:rgb(255 255 255/.95);--lo:rgb(255 255 255/.4);--edge:rgb(0 0 0/.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl:rgb(24 23 22/.6);--gl2:rgb(28 27 26/.82);--lens:rgb(255 255 255/.12);--hi:rgb(255 255 255/.42);--lo:rgb(255 255 255/.12);--edge:rgb(0 0 0/.4)}}
+:root[data-theme="dark"]{--gl:rgb(24 23 22/.6);--gl2:rgb(28 27 26/.82);--lens:rgb(255 255 255/.12);--hi:rgb(255 255 255/.42);--lo:rgb(255 255 255/.12);--edge:rgb(0 0 0/.4)}
+.dock,#btnPhoto,dialog{background:var(--gl);-webkit-backdrop-filter:blur(2.5px) saturate(1.5);backdrop-filter:var(--bend,blur(2.5px)) saturate(1.5);
+  box-shadow:inset 1px 1.5px 1px -.5px var(--hi),inset -1px -1.5px 1px -.5px var(--hi),inset 0 0 8px var(--lo),0 0 0 .5px var(--edge),0 8px 24px rgb(0 0 0/.14)}
+.dock button,.dock .plus{color:var(--ink);position:relative}
+.dock button{-webkit-tap-highlight-color:transparent}.dock [aria-pressed="true"] .ic{fill:none}
+.lens,.pick::before{content:"";position:absolute;border-radius:26px;background:var(--lens);box-shadow:inset 1px 1px 1px -.5px var(--hi),inset -1px -1px 1px -.5px var(--hi),0 2px 8px rgb(0 0 0/.1);transition:translate .5s cubic-bezier(.3,1.3,.5,1)}
+/* 選取框裡放一排實心圖示、反方向移動，所以框滑到哪、哪個圖示就變實心；框鼓起來時圖示跟著放大 */
+.lens{left:5px;top:4px;width:62px;height:52px;overflow:hidden;pointer-events:none;translate:calc(var(--i,0)*58px)}
+.lens span{position:absolute;left:5px;top:0;display:flex;gap:6px;translate:calc(var(--i,0)*-58px);transition:inherit}
+.lens .ic{box-sizing:content-box;flex:none;padding:15px;fill:currentColor}
+.dock:has(#tPrac[aria-pressed="true"]){--i:1}.dock:has(#tWords[aria-pressed="true"]){--i:3}
+dialog{--bend:blur(22px);background:var(--gl2);-webkit-backdrop-filter:blur(22px) saturate(1.5);width:min(100% - 16px,520px);margin:auto auto calc(8px + env(safe-area-inset-bottom));border-radius:34px;padding-bottom:20px}
+dialog::backdrop{background:#0003}dialog:focus{outline:0}
+.pick{position:relative;background:rgb(120 115 110/.18)}.pick button{position:relative}.pick [aria-pressed="true"]{background:none}
+.pick::before{left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/var(--n));translate:calc(var(--i,0)*100%);background:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.2))}
+.pick:has(:nth-child(2)[aria-pressed="true"]){--i:1}.pick:has(:nth-child(3)[aria-pressed="true"]){--i:2}.pick:has(:nth-child(4)[aria-pressed="true"]){--i:3}.pick:has(:nth-child(5)[aria-pressed="true"]){--i:4}
+@media (min-width:640px){dialog{margin:auto}}
+@media (prefers-reduced-motion:reduce){.lens,.pick::before{transition:none}}
+@media (prefers-reduced-transparency:reduce){.dock,#btnPhoto,dialog{background:var(--back);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 精緻元件：首頁數字、新增視窗、回答列、箭頭。共用同一種細邊加淡影，連在一起的按鈕只用髮絲線分開 */
+:root{--panel:0 0 0 .5px rgb(var(--sh)/.12),0 1px 2px rgb(var(--sh)/.05),0 10px 24px -12px rgb(var(--sh)/.18)}
+.primary{background:linear-gradient(color-mix(in srgb,var(--ink) 93%,var(--bg)),var(--ink) 80%);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 1px 2px rgb(var(--sh)/.14),0 8px 18px -10px rgb(var(--sh)/.35)}
+#qnav .primary{background:linear-gradient(color-mix(in srgb,var(--ink) 93%,var(--bg)),var(--ink) 80%)}
+.today h1:has(b){display:flex;align-items:baseline;gap:8px;font-size:18px;font-weight:500;line-height:1}.today h1 b{font-size:76px;font-weight:500;line-height:.9;letter-spacing:-.05em}
+.today .primary{min-height:50px;padding:0 44px}
+/* 回答列高度固定，看答案前後卡片大小才不會變 */
+.acts button,.acts .primary{box-shadow:var(--panel)}#show{min-height:64px;align-items:center}
+#acts,#nav{gap:0;border-radius:22px;background:var(--back);box-shadow:var(--panel);overflow:hidden}
+#acts button,#nav button{position:relative;border-radius:0;background:none;box-shadow:none;transition:background .2s;-webkit-tap-highlight-color:transparent}
+#acts button{flex-direction:column-reverse;gap:7px;font-size:17px}#acts small{font-size:12.5px}
+#acts button+button::before,#nav button+button::before{content:"";position:absolute;left:0;top:30%;bottom:30%;width:1px;background:var(--line)}
+#acts button:active,#nav button:active{scale:1;background:var(--line)}
+@media (hover:hover){#acts button:hover,#nav button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}}
+#acts button:focus-visible,#nav button:focus-visible{outline-offset:-4px;border-radius:22px}
+.play>#nav{width:152px;border-radius:27px}.play>#autonav{width:76px}#nav .ic,#autonav .ic{width:22px;height:22px}
+/* 新增視窗：欄位收進一張底板，底下只有一顆按鈕 */
+#addBox{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.addtop{display:flex;align-items:center;gap:8px;margin-bottom:4px}.addtop .pick{flex:1;margin:0}#addBox{padding-top:16px}
+/* iPhone 的鍵盤是蓋在頁面上，不會把頁面縮短，貼底的視窗一定被遮住，所以手機上改放最上面 */
+@media (max-width:639px){#addBox{margin:calc(8px + env(safe-area-inset-top)) auto auto;max-height:none}#addBox:not([open]){transform:translateY(-110%)}@starting-style{#addBox[open]{transform:translateY(-110%)}}}
+.box{margin:0;padding:0 18px;border:0;min-width:0;border-radius:20px;background:var(--back);box-shadow:0 0 0 .5px rgb(var(--sh)/.1)}.box[hidden]{display:none}
+.box input,.box textarea{display:block;height:56px;padding:0;border:0;font-size:17px}.box input+input{border-top:1px solid var(--line)}
+.box textarea{height:168px;min-height:0;padding:16px 0;line-height:1.6;resize:none}.box :is(input,textarea)::placeholder{color:var(--soft);opacity:1}
+.box:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 38%,transparent)}.box :is(input,textarea):focus-visible{outline:0}
+#addForm .primary{margin-top:8px;min-height:54px}#addForm .msg{text-align:center;padding-top:4px}
+
+/* light-dark() 只能放顏色，不能放漸層或透明度，所以底光用一層半透明底色壓 */
+:root{--veil:light-dark(rgb(246 245 243/.5),rgb(17 17 16/.74))}
+/* 透光玻璃：把目前這張照片糊開當底光，按鈕才有東西可以透 */
+:root #play:has(#card :is(.pic,.word,.ask))::before{content:"";position:fixed;inset:-80px;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),var(--amb,none) center/cover;filter:blur(48px) saturate(1.5);pointer-events:none;-webkit-mask:linear-gradient(transparent 80px,#000 190px,#000 calc(100% - 150px),transparent calc(100% - 80px));mask:linear-gradient(transparent 80px,#000 190px,#000 calc(100% - 150px),transparent calc(100% - 80px))}   /* iPhone 的 Safari 會把固定背景切在網址列上緣，淡出才不會有硬邊；80px 是超出畫面的那段 */
+:root .today:has(b){position:relative;isolation:isolate;min-height:330px;margin:0 -16px 16px;justify-content:flex-end;padding:0 0 34px;color:#fff}
+:root .today:has(b)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(0 0 0/.15),rgb(0 0 0/.3) 45%,rgb(0 0 0/.62)),var(--hero,none) center 30%/cover;filter:grayscale(1) contrast(1.05)}
+:root body:has(#mode:empty) .today:has(b)::before{top:-12px}:root .today h1{text-shadow:0 1px 14px rgb(0 0 0/.35)}:root .today h1 b{font-size:96px}:root #home:has(.today b) #streak{color:#fff}
+:root .today:has(b) .primary{background:rgb(255 255 255/.2);color:#fff;-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);box-shadow:inset 1px 1.5px 1px -.5px rgb(255 255 255/.85),inset -1px -1.5px 1px -.5px rgb(255 255 255/.6),inset 0 0 12px rgb(255 255 255/.18),0 10px 28px rgb(0 0 0/.25)}
+:root :is(#acts,#nav,.opts),:root :is(#show,#qnav) .primary,:root :is(.replay button,.tools input),:root #autonav button{background:light-dark(rgb(255 255 255/.6),rgb(30 29 28/.5));color:var(--ink);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 1px 1.5px 1px -.5px var(--hi),inset -1px -1.5px 1px -.5px var(--hi),inset 0 0 10px var(--lo),0 0 0 .5px var(--edge),0 10px 26px rgb(0 0 0/.12)}
+:root :is(#acts,#nav) button+button::before{background:light-dark(rgb(0 0 0/.12),rgb(255 255 255/.16))}:root :is(#acts small,.top){color:var(--ink);opacity:1}:root #acts small{opacity:.72}
+:root #acts{border-radius:24px}:root .card{box-shadow:0 18px 40px -18px rgb(0 0 0/.35)}
+:root #addBox{background:var(--gl2);--bend:blur(30px)}:root .box{background:light-dark(rgb(255 255 255/.55),rgb(255 255 255/.07));box-shadow:inset 0 1px 0 var(--hi),0 0 0 .5px var(--edge)}
+@media (min-width:640px){:root .today:has(b){margin:16px 0;border-radius:var(--R)}:root body .today:has(b)::before{top:0!important;border-radius:var(--R)}:root #home:has(.today b) #streak{top:36px;right:20px}}
+:root #qnav .skip{color:var(--soft)}:root .ear{width:96px;height:96px;background:var(--ink);color:var(--bg);box-shadow:none}:root .opts button{padding-inline:24px}
+/* 測驗：沒有照片的題目放大、直向置中（--top 由程式算） */
+:root .card.quiz .pic{min-height:110px;object-position:50% 30%}:root .card.nopic .pic{display:none}
+:root .card.ask{justify-content:flex-start;padding-top:var(--top,24px)}.ask .sent{font-size:30px}.ask .sent+.mean{margin-top:14px}
+.quiz .num small{margin-left:6px;font-size:20px;letter-spacing:0;color:var(--soft)}.end .mean+.num{margin-top:10px}
+/* 對話原文：排緊一點，手機盡量不用捲 */
+:root .card.long{--top:16px;padding:16px 20px}.long .replay{margin-bottom:8px}.long .script{margin-top:10px;padding-top:10px;gap:7px;font-size:16px;line-height:1.3}.long .script span{font-size:14px}.long .sent{font-size:24px}
+/* 上下淡出只給手機：是為了躲 iPhone 網址列的硬邊，電腦上會變成兩條白帶 */
+@media (hover:hover) and (min-width:700px){:root #play:has(#card .pic)::before{-webkit-mask:none;mask:none}}
+/* 測驗：題目在卡片裡，選項是一整塊玻璃，跟回答按鈕同一套 */
+:root .opts{gap:0;border-radius:24px;overflow:hidden}:root .opts button{border-radius:0;background:none;box-shadow:none;min-height:52px}:root .opts button+button{border-top:1px solid light-dark(rgb(0 0 0/.1),rgb(255 255 255/.14))}
+:root .opts button.right{background:var(--mark)}:root .opts .off{opacity:1;color:color-mix(in srgb,var(--ink) 38%,transparent)}
+@media (hover:hover){:root .opts button:enabled:hover{background:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.08))}}
+:root .card.quiz:not(.nopic){justify-content:flex-start;padding-top:24px}
+.ghost{position:absolute;inset:0;pointer-events:none}
+/* 手機用滑的，箭頭看不見但留給朗讀功能；有滑鼠的電腦才顯示 */
+@media (hover:none){:root .play>#nav:not([hidden]){position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}}
+/* 測驗與結束頁：整面照片，跟首頁同一套 */
+:root #play:has(.quiz){color:#fff;--ink:#fff;--soft:rgb(255 255 255/.78)}
+:root #play:has(.quiz)::before{inset:0!important;filter:grayscale(1) contrast(1.05)!important;-webkit-mask:none!important;mask:none!important;background:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.12) 26%,rgb(0 0 0/.46) 58%,rgb(0 0 0/.8)),var(--amb,none) var(--fx,50%) 30%/cover!important}
+:root #play:has(.quiz.own)::before{filter:none!important}
+:root #play:has(.quiz.long)::before{background:linear-gradient(rgb(0 0 0/.72),rgb(0 0 0/.72)),var(--amb,none) var(--fx,50%) 30%/cover!important}
+:root .card.quiz,:root .card.quiz:not(.nopic){background:none;box-shadow:none;border:0;border-radius:0;justify-content:flex-end;padding:20px 4px 8px}
+:root .card.quiz .pic{display:none}
+:root .card.quiz.ask{justify-content:flex-start;padding-top:var(--top,24px)}
+.quiz :is(.sent,.word,.num,.mean,.sub){text-shadow:0 1px 14px rgb(0 0 0/.4)}
+:root .quiz mark{color:#0d0d0d;text-shadow:none}
+.quiz .gap{border-color:#fff}
+:root #play:has(.quiz) :is(.opts,#btnQNext,.replay button,.ear,.primary){background:rgb(255 255 255/.2);color:#fff;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 1px 1.5px 1px -.5px rgb(255 255 255/.85),inset -1px -1.5px 1px -.5px rgb(255 255 255/.6),0 10px 28px rgb(0 0 0/.2)}
+:root #play:has(.quiz) .opts button{background:none;box-shadow:none;color:#fff}
+:root #play:has(.quiz) .opts button+button{border-color:rgb(255 255 255/.26)}
+:root #play:has(.quiz) .opts button.right{background:var(--mark);color:#0d0d0d}
+:root #play:has(.quiz) .opts .off{color:rgb(255 255 255/.55)}
+:root #play:has(.quiz) #btnQNext.skip{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:rgb(255 255 255/.85)}
+:root .quiz .ear{margin:auto auto 18px;width:92px;height:92px}
+:root .opts.abc{display:grid;grid-template-columns:repeat(3,1fr);border-radius:38px}:root .opts.abc button{min-height:76px;font-size:26px;text-align:center;justify-content:center;padding:0}
+:root #play .opts.abc button+button{border-top:0;border-left:1px solid rgb(255 255 255/.26)}
+:root .card.quiz.end{align-items:center;text-align:center;padding-bottom:20px}
+.quiz.end .num{font-size:104px}.end .primary{margin-top:22px}
+:root #play:has(.quiz)::before{background:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.12) 24%,rgb(0 0 0/.56) 54%,rgb(0 0 0/.82)),var(--amb,none) var(--fx,50%) 30%/cover!important}
+:root #play:has(.quiz.end){--fx:76%}:root #play:has(.quiz.end) #count{visibility:hidden}
+:root .card.quiz.long{padding:4px 4px 8px!important}.quiz.long>.replay{margin-top:auto}
+/* 文法、對話、短文的字比較多，照片往上移，臉和主體才不會被字蓋到 */
+:root #play:has(.quiz.up)::before{background:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.12) 24%,rgb(0 0 0/.56) 54%,rgb(0 0 0/.82)),var(--amb,none) var(--fx,50%) 100%/auto 120% no-repeat!important}
+:root #play:has(.quiz.up.long)::before{background:linear-gradient(rgb(0 0 0/.72),rgb(0 0 0/.72)),var(--amb,none) 50% 100%/auto 120% no-repeat!important}
+:root #play:has(.quiz.end){--fx:60%}:root .card.quiz.end{align-items:flex-start;text-align:left}.quiz.end .num{font-size:92px;margin-left:-4px}
+@media (min-width:700px){:root #play:has(.quiz.up)::before{background-size:auto,cover!important}}
+/* 正解只打勾、不塗底色；黃色只留在句子裡 */
+:root #play:has(.quiz) .opts button.right{--ck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E");background:var(--ck) right 20px center/22px no-repeat;color:#fff;font-weight:500}
+:root #play:has(.quiz) .opts.abc button.right{background:var(--ck) calc(50% + 24px) center/20px no-repeat rgb(255 255 255/.16)}
+/* 一問一答答完：三句都列出來，才知道另外兩句說了什麼 */
+.said{margin:10px 0 2px;display:grid;gap:4px;font-size:18px;line-height:1.35}.said p{margin:0;color:rgb(255 255 255/.66)}.said .wrong{text-decoration:line-through}
+/* 做完的頁面留彩色 */
+:root #play:has(.quiz.end)::before{filter:none!important;background:linear-gradient(rgb(0 0 0/.16),transparent 24%,rgb(0 0 0/.2) 54%,rgb(0 0 0/.62)),var(--amb,none) var(--fx) 30%/cover!important}
+:root:has(#play:not([hidden]) .quiz) body{background:#141414}
+/* 手機：新增單字改成整頁。關閉鍵在左上，跟其他頁同一個位置；欄位和按鈕都在鍵盤上面 */
+@media (max-width:639px){
+:root #addBox{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:var(--bg);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(12px + env(safe-area-inset-top)) 16px 16px}
+:root #addBox::before,:root #addBox::after{display:none}
+:root #addBox:not([open]){transform:translateY(100%)}
+:root .addtop{display:grid;grid-template-columns:44px 1fr 44px;margin-bottom:20px}:root .addtop .x{order:-1;margin:0}:root .addtop .pick{width:200px;justify-self:center}
+}
+:root .card.quiz .say{margin-right:-4px}
+/* 橫的螢幕：照片鋪滿、對準臉的高度 */
+@media (min-aspect-ratio:1/1){:root #play:has(.quiz.up)::before,:root #play:has(.quiz.up.long)::before{background-position:0 0,50% 30%!important;background-size:auto,cover!important}}
+/* 文字後面加深：照片再亮（白紙、人臉）小字也讀得到。上面四分之一不動 */
+:root #play:has(.quiz:not(.end)){--soft:rgb(255 255 255/.92);--dim:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.12) 22%,rgb(0 0 0/.66) 46%,rgb(0 0 0/.8) 66%,rgb(0 0 0/.88))}
+:root #play:has(.quiz:not(.end):not(.long))::before{background-image:var(--dim),var(--amb,none)!important}
+.said p{color:rgb(255 255 255/.82)}
+/* 分數頁的錯題 */
+.misses{align-self:stretch;margin-top:18px;flex:0 1 auto;min-height:52px;max-height:290px;overflow-y:auto;overscroll-behavior:contain;border-radius:26px;background:rgb(20 20 20/.46);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 0 1px rgb(255 255 255/.24)}
+.misses button{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;background:none;color:#fff;font-size:17px;line-height:1.35;text-align:left}
+.misses button+button{border-top:1px solid rgb(255 255 255/.18)}.misses small{flex:none;font-size:15px;color:rgb(255 255 255/.86)}
+:root .quiz.end>:not(.misses){flex-shrink:0}
+:root #play:has(.quiz.end .misses)::before{background-image:linear-gradient(rgb(0 0 0/.3),rgb(0 0 0/.42) 30%,rgb(0 0 0/.5)),var(--amb,none)!important}
+:root .quiz.end .mean{color:#fff}
+@media (max-height:690px){.quiz.long .sent{font-size:20px;line-height:1.25}.quiz.long .replay{margin-bottom:6px}.quiz.long .script{font-size:14px;line-height:1.3}.quiz.long .script p{margin-block:0 4px}}
+@media (max-height:690px){:root #play:has(.quiz:not(.end)){--dim:linear-gradient(rgb(0 0 0/.34),rgb(0 0 0/.2) 14%,rgb(0 0 0/.62) 32%,rgb(0 0 0/.8) 60%,rgb(0 0 0/.88))}}
+#list .none{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--soft);overflow-wrap:anywhere}
+.about{margin:32px 0 8px;font-size:14px;line-height:1.6;color:var(--soft)}.about a{color:inherit}
+/* 有照片的字排前面用方格；沒照片的只排字，不留空白方塊 */
+#list li .tile{aspect-ratio:auto;padding:16px 0 0;background:none;box-shadow:inset 0 1px var(--line);border-radius:0;filter:none;line-height:1.2}#list li .tile+.m{margin-top:2px}
+#list li:has(.tile){content-visibility:auto;contain-intrinsic-size:auto 68px}

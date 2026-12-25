@@ -1,6 +1,6 @@
 // 容易弄丟紀錄或讓人卡住的情況。用法：node tests/edge.cjs [截圖資料夾]
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
-const root = path.join(__dirname, ".."), dir = process.argv[2], TYPE = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg" };
+const root = path.join(__dirname, ".."), dir = process.argv[2], TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg" };
 const server = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"));
   fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] || "text/plain" }); r.end(e ? "" : b); });

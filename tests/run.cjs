@@ -2,7 +2,7 @@
 const { chromium } = require("playwright");
 const A = require("assert"), fs = require("fs"), http = require("http"), path = require("path"), R = path.join(__dirname, "..");
 const [W, H, sc, out] = [+process.argv[2] || 393, +process.argv[3] || 738, process.argv[4] || "light", process.argv[5]];
-const T = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg" };
+const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg" };
 const sv = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html")); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "text/plain" }); r.end(d); }); });
 (async () => {
   await new Promise(r => sv.listen(0, "127.0.0.1", r));
