@@ -97,6 +97,6 @@ python3 -m http.server 8000
 ## 出處與授權
 
 - 單字：[TOEIC Service List 1.2](https://www.newgeneralservicelist.com/toeic-service-list)，Browne, C. 與 Culligan, B.，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant)。
-- `words.js` 是改作，用同一個授權分享。
+- `data/words.js` 是改作，用同一個授權分享。
 - 照片：[Unsplash](https://unsplash.com/license)。
 - 本專案與 ETS 無關。
